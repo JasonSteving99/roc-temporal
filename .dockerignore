@@ -1,0 +1,5 @@
+host/target
+examples/*/worker
+examples/*/.roc-temporal
+tests/*/worker
+.git

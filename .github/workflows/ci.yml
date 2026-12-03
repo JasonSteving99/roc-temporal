@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  ROC_VERSION: "0.1.0"
+
+jobs:
+  macos:
+    name: e2e (macOS arm64)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Roc
+        run: |
+          curl -fsSL "https://github.com/roc-lang/roc/releases/download/${ROC_VERSION}/roc-macos_apple_silicon-${ROC_VERSION}.tar.gz" | tar xz -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/roc-macos_apple_silicon-${ROC_VERSION}" >> "$GITHUB_PATH"
+      - name: Install Temporal CLI and protoc
+        run: brew install temporal protobuf
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: host
+      - name: Build roc-temporal
+        run: cd host && cargo build
+      - name: End-to-end tests
+        run: ./tests/e2e.sh
+
+  linux:
+    name: e2e (Linux x86_64, Docker)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image and run end-to-end tests
+        run: docker build -f docker/Dockerfile --target test .

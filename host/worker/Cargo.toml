@@ -1,0 +1,23 @@
+[package]
+name = "roc-temporal-worker"
+description = "Temporal worker host for Roc workflow and activity apps (linked by roc-temporal build)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "roc_temporal_worker"
+crate-type = ["staticlib"]
+
+[dependencies]
+anyhow = "1"
+corosensei = "0.3.4"
+futures = "0.3"
+futures-util = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+temporalio-client = "1.3"
+temporalio-common = "1.3"
+temporalio-sdk = "1.3"
+temporalio-workflow = "1.3"
+tokio = { version = "1", features = ["full"] }

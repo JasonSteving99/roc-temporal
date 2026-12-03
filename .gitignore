@@ -1,0 +1,6 @@
+host/target/
+# Built by `roc-temporal build` / `roc-temporal init`
+examples/*/worker
+tests/*/worker
+.roc-temporal/
+dist/

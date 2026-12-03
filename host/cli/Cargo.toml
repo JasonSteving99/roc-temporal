@@ -1,0 +1,12 @@
+[package]
+name = "roc-temporal"
+description = "Build a single Temporal worker binary from Roc workflow and activity apps"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "roc-temporal"
+path = "src/main.rs"
+
+[dependencies]
