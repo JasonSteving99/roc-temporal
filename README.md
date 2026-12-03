@@ -221,7 +221,8 @@ server).
 - Activity platform IO is minimal (log, sleep, heartbeat); no HTTP or files yet.
 - External workflow cancellation/termination doesn't run the cleanup above (return and crash do).
 - Up to 64 workflow types and 64 Activities per worker.
-- macOS and Linux (arm64, x86_64). Roc 0.1.0 exactly.
+- Linux (x86_64, arm64) and macOS on Apple Silicon. Intel Macs: build from source or use the
+  Docker builder image. Roc 0.1.0 exactly.
 - `roc-temporal build` compiles each app with `roc build --keep-temp` and links the objects
   itself, because Roc has no object-file output yet. A Roc upgrade may need a roc-temporal update.
 
