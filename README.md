@@ -44,14 +44,25 @@ You need [Roc 0.1.0](https://github.com/roc-lang/roc/releases/tag/0.1.0) and the
 [Temporal CLI](https://docs.temporal.io/cli) (for a local dev server), plus a C compiler
 (`cc`; Xcode Command Line Tools on macOS).
 
-Install roc-temporal from source (prebuilt releases: coming soon). Building it needs Rust and
-`protoc` (`brew install protobuf` / `apt install protobuf-compiler libprotobuf-dev`):
+Install roc-temporal from a [release](https://github.com/JasonSteving99/roc-temporal/releases)
+(`macos-aarch64`, `linux-x86_64` or `linux-aarch64`):
 
 ```sh
+curl -fsSL https://github.com/JasonSteving99/roc-temporal/releases/download/v0.1.0/roc-temporal-0.1.0-macos-aarch64.tar.gz | tar xz
+export PATH="$PWD/roc-temporal-0.1.0-macos-aarch64/bin:$PATH"   # keep bin/ together: the CLI uses the .a next to it
+```
+
+<details>
+<summary>Or build from source (needs Rust and <code>protoc</code>)</summary>
+
+```sh
+# protoc: brew install protobuf  /  apt install protobuf-compiler libprotobuf-dev
 git clone https://github.com/JasonSteving99/roc-temporal
 cd roc-temporal/host && cargo build --release
 export PATH="$PWD/target/release:$PATH"      # roc-temporal + libroc_temporal_worker.a
 ```
+
+</details>
 
 Create, build and run a worker:
 
@@ -174,8 +185,22 @@ the workflow (not just the task, which would retry forever on deterministic code
 
 ## Deploying
 
-`roc-temporal build` produces one executable with both apps and the Temporal SDK statically
-linked in. Configure it with flags or environment variables:
+The worker binary is the only thing you deploy. `roc-temporal build` produces one executable
+with both apps and the Temporal SDK linked in; it needs no Roc, Rust or roc-temporal at runtime.
+Copy it to a server, or into any image:
+
+```dockerfile
+FROM debian:bookworm-slim
+# CA certificates are only needed for TLS (e.g. Temporal Cloud).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY worker /usr/local/bin/worker
+ENTRYPOINT ["worker"]
+```
+
+Linux workers are linked against glibc (built on Debian bookworm), so they run on Debian,
+Ubuntu, RHEL and similar distributions, but not Alpine/musl.
+
+Configure the worker with flags or environment variables:
 
 | Flag | Environment | Default |
 |---|---|---|
@@ -189,11 +214,16 @@ linked in. Configure it with flags or environment variables:
 `worker --list` prints what the binary registers. SIGTERM / Ctrl-C stop polling and let
 in-flight tasks finish. `ROC_TEMPORAL_DEBUG=1` turns on host-level logging.
 
-Build Linux workers from any machine with the builder image:
+### Building a Linux worker on a Mac
+
+`roc-temporal build` makes a binary for the machine it runs on. On Linux (including CI), use the
+Linux release. To build a Linux worker on a Mac, run roc-temporal in Docker with the optional
+builder image; it's only a build tool and is not needed to run the worker:
 
 ```sh
-docker build -f docker/Dockerfile -t roc-temporal .
-docker run --rm -v "$PWD/my-worker:/project" roc-temporal build /project
+docker run --rm -v "$PWD/my-worker:/project" ghcr.io/jasonsteving99/roc-temporal:v0.1.0 build /project
+# -> my-worker/worker, a Linux binary for the Docker host's architecture
+#    (add --platform linux/amd64 to build an x86_64 worker on Apple Silicon)
 ```
 
 ## Guarantees (tested)
